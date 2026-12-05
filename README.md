@@ -33,6 +33,22 @@ print queue, so the printer "doesn't show up".
    Windows form up to about 110 mm wide appears in every app's print dialog.
 3. Optional: apply the rotation fix below so Landscape in the print dialog works.
 
+## Rotation fix: make Landscape work
+
+Out of the box the driver ignores Portrait/Landscape in the print dialog. Its render plugin rotates every
+page by a single printer-wide "Rotate" setting (Printing Preferences > Page Setup), so landscape pages
+print unrotated and cropped. `tools/patch-rotate.ps1` patches the installed plugin so rotation follows
+each job's orientation, and Rotate only chooses the 180-degree flip. Details:
+[docs/reverse-engineering.md](docs/reverse-engineering.md).
+
+```powershell
+.\tools\patch-rotate.ps1 -Install     # admin; restarts the print spooler
+.\tools\patch-rotate.ps1 -Restore     # put the vendor plugin back
+```
+
+It only patches the known driver 1.1.1 plugin (SHA-256 checked), keeps a backup in
+`%ProgramData%\ctp800bd-windows`, and must be re-run after reinstalling the vendor driver.
+
 ## Tools
 
 | Script | What it does |
@@ -40,3 +56,4 @@ print queue, so the printer "doesn't show up".
 | `tools/add-label-forms.ps1` | Adds the 3x5 and 4x6 label forms and sets the queue's default paper size |
 | `tools/print-image.ps1` | Prints an image through the driver, fit and centred: `-Image x.png -Landscape -Paper '3x5 Label'` |
 | `tools/probe-printer.ps1` | Asks the printer over USB who it is (ESC/POS and TSPL queries); prints nothing |
+| `tools/patch-rotate.ps1` | Patches the driver so Portrait/Landscape in the print dialog works (see above) |
