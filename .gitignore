@@ -1,0 +1,12 @@
+# Vendor files are never committed: download them from the vendor.
+download/
+re/
+*.dll
+*.exe
+*.zip
+*.cat
+
+# Scratch
+*.log
+*.tmp
+Thumbs.db
